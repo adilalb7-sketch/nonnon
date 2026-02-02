@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي القياسات الدقيقة</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+* {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6, #8b5cf6);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    min-height: 100vh;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 25px;
+    padding: 35px;
+    margin: 25px 0;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.btn {
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+}
+
+.btn-primary:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+}
+
+.btn-secondary:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+    animation: fadeIn 0.6s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tool-card {
+    padding: 25px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.4s;
+    border: 3px solid transparent;
+}
+
+.tool-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    border-color: rgba(59, 130, 246, 0.5);
+}
+
+.quiz-option {
+    padding: 18px;
+    margin: 12px 0;
+    border-radius: 15px;
+    cursor: pointer;
+    border: 3px solid #ddd;
+    transition: all 0.3s;
+    font-size: 1.1rem;
+}
+
+.quiz-option:hover {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #fff;
+    border-color: #3b82f6;
+    transform: translateX(-5px);
+}
+
+.quiz-option.correct {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border-color: #10b981;
+}
+
+.quiz-option.wrong {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    border-color: #ef4444;
+}
+
+.quiz-option.disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.object-display {
+    font-size: 8rem;
+    text-align: center;
+    margin: 30px 0;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.progress-bar {
+    height: 10px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    border-radius: 10px;
+    transition: width 0.5s;
+}
+
+.suggestion-btn {
+    display: inline-block;
+    margin: 8px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    border: 2px solid #d1d5db;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.95rem;
+}
+
+.suggestion-btn:hover {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #fff;
+    border-color: #3b82f6;
+    transform: translateY(-3px);
+}
+
+.chat-message-user {
+    background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+    color: #1f2937;
+    padding: 15px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    max-width: 70%;
+    margin-left: auto;
+    text-align: right;
+}
+
+.chat-message-ai {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+    padding: 15px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    max-width: 70%;
+    margin-right: auto;
+}
+
+.result-badge {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin: 10px;
+}
+
+.badge-excellent {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.badge-good {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<header class="glass p-6 sticky top-0 z-50">
+    <div class="container mx-auto">
+        <h1 class="text-4xl font-bold text-white text-center mb-4">⚙️ تحدي القياسات الدقيقة</h1>
+        <nav class="flex justify-center gap-3 flex-wrap">
+            <button class="btn btn-primary" onclick="showSection('home')">🏠 الرئيسية</button>
+            <button class="btn btn-primary" onclick="showSection('tools')">🔧 الأدوات</button>
+            <button class="btn btn-primary" onclick="showSection('sim')">🎮 المحاكاة</button>
+            <button class="btn btn-primary" onclick="showSection('est')">👁️ تحدي العين</button>
+            <button class="btn btn-primary" onclick="showSection('quiz')">📝 الاختبار</button>
+            <button class="btn btn-primary" onclick="showSection('fail')">⚠️ قصص الفشل</button>
+            <button class="btn btn-primary" onclick="showSection('ai')">🤖 المساعد الذكي</button>
+            <button class="btn btn-primary" onclick="showSection('cert')">🏆 الشهادة</button>
+        </nav>
+    </div>
+</header>
+
+<div class="container mx-auto px-4 py-8">
+
+<!-- القسم الرئيسي -->
+<section id="home" class="section active">
+    <div class="card text-center">
+        <h2 class="text-5xl font-bold mb-6" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+            مرحباً في عالم القياسات الدقيقة 🎯
+        </h2>
+        <p class="text-2xl mb-8 text-gray-700">اكتشف أسرار أدوات القياس وتعلم كيف تصنع الفارق في الدقة</p>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="p-8 rounded-2xl text-white shadow-xl" style="background:linear-gradient(135deg,#3b82f6,#2563eb)">
+                <div class="text-6xl mb-4">🎯</div>
+                <h3 class="text-2xl font-bold mb-2">4 أدوات قياس</h3>
+                <p class="text-lg">تعلم استخدامها بدقة احترافية</p>
+            </div>
+            <div class="p-8 rounded-2xl text-white shadow-xl" style="background:linear-gradient(135deg,#10b981,#059669)">
+                <div class="text-6xl mb-4">🔬</div>
+                <h3 class="text-2xl font-bold mb-2">محاكاة تفاعلية</h3>
+                <p class="text-lg">جرب القياس بنفسك الآن</p>
+            </div>
+            <div class="p-8 rounded-2xl text-white shadow-xl" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+                <div class="text-6xl mb-4">🏆</div>
+                <h3 class="text-2xl font-bold mb-2">شهادة براعة</h3>
+                <p class="text-lg">احصل عليها بعد إتمام الاختبار</p>
+            </div>
+        </div>
+        <button onclick="showSection('tools')" class="btn btn-primary text-2xl mt-10">ابدأ رحلة التعلم →</button>
+    </div>
+</section>
+
+<!-- قسم الأدوات -->
+<section id="tools" class="section">
+    <div class="card">
+        <h2 class="text-4xl font-bold mb-8 text-center" style="color:#1e3a8a">🔧 تعرف على أدوات القياس</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="tool-card" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)" onclick="showToolInfo(0)">
+                <div class="text-7xl mb-4">📏</div>
+                <h3 class="text-2xl font-bold mb-2" style="color:#1e40af">شريط القياس (المتر)</h3>
+                <p class="text-lg text-gray-700">دقة: 1 مم - للقياسات المتوسطة والكبيرة في البناء والخياطة</p>
+            </div>
+            <div class="tool-card" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff)" onclick="showToolInfo(1)">
+                <div class="text-7xl mb-4">🔬</div>
+                <h3 class="text-2xl font-bold mb-2" style="color:#7c3aed">الميكرومتر</h3>
+                <p class="text-lg text-gray-700">دقة: 0.01 مم - الأداة الأدق لقياس السماكات الصغيرة</p>
+            </div>
+            <div class="tool-card" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)" onclick="showToolInfo(2)">
+                <div class="text-7xl mb-4">⚖️</div>
+                <h3 class="text-2xl font-bold mb-2" style="color:#059669">الميزان الرقمي</h3>
+                <p class="text-lg text-gray-700">دقة: 0.1 جرام - لقياس الأوزان بدقة عالية</p>
+            </div>
+            <div class="tool-card" style="background:linear-gradient(135deg,#fed7aa,#fdba74)" onclick="showToolInfo(3)">
+                <div class="text-7xl mb-4">📐</div>
+                <h3 class="text-2xl font-bold mb-2" style="color:#c2410c">المسطرة الفولاذية</h3>
+                <p class="text-lg text-gray-700">دقة: 1 مم - الأداة الأساسية للقياسات السريعة</p>
+            </div>
+        </div>
+        <div id="toolInfo" class="mt-6 p-6 rounded-2xl hidden" style="background:#f3f4f6"></div>
+    </div>
+</section>
+
+<!-- قسم المحاكاة المحسّن -->
+<section id="sim" class="section">
+    <div class="card" style="background:linear-gradient(135deg,#f0f9ff,#e0f2fe)">
+        <h2 class="text-4xl font-bold mb-6 text-center" style="color:#0c4a6e">🎮 محاكي القياس التفاعلي</h2>
+        <div class="bg-white rounded-2xl p-8 shadow-inner">
+            <h3 class="text-2xl font-bold mb-6 text-center" id="simTask" style="color:#1e40af">جاري التحميل...</h3>
+            <div class="object-display" id="simObj">⏳</div>
+            <p class="text-xl text-center mb-8 text-gray-700" id="simDesc">انتظر قليلاً...</p>
+            
+            <div class="text-center mb-6">
+                <p class="text-lg font-bold mb-4" style="color:#1e40af">اختر الأداة المناسبة للقياس:</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button class="btn btn-primary text-lg" onclick="pickTool('tape')">📏 شريط القياس</button>
+                    <button class="btn btn-primary text-lg" onclick="pickTool('micro')">🔬 الميكرومتر</button>
+                    <button class="btn btn-primary text-lg" onclick="pickTool('scale')">⚖️ الميزان</button>
+                    <button class="btn btn-primary text-lg" onclick="pickTool('ruler')">📐 المسطرة</button>
+                </div>
+            </div>
+            
+            <div id="simFeed" class="mt-6 text-xl font-bold text-center"></div>
+            <div class="mt-8 text-center">
+                <p class="text-3xl font-bold" style="color:#1e40af">النتيجة: <span id="simScore" class="text-4xl">0/10</span></p>
+                <div class="progress-bar mt-4" style="width: 0%; max-width: 300px; margin: 0 auto;" id="simProgress"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- قسم تحدي العين المحسّن -->
+<section id="est" class="section">
+    <div class="card" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">
+        <h2 class="text-4xl font-bold mb-6 text-center" style="color:#92400e">👁️ تحدي العين المجردة</h2>
+        <div class="bg-white rounded-2xl p-8 shadow-inner">
+            <div class="object-display" id="estObj">📏</div>
+            <p class="text-3xl font-bold text-center mb-4" id="estObjName" style="color:#1e40af">جسم للقياس</p>
+            <p class="text-xl text-center mb-6 text-gray-700">قدّر طول هذا الجسم بعينك المجردة</p>
+            
+            <div class="text-center mb-6">
+                <input type="number" id="estVal" step="0.5" placeholder="تقديرك بالسنتيمتر" 
+                       class="border-4 rounded-2xl px-6 py-4 text-xl w-80 text-center border-blue-300 focus:border-blue-500 focus:outline-none">
+                <button onclick="estimateSize()" class="btn btn-secondary text-lg mr-4 mt-4 md:mt-0">✓ تأكيد التقدير</button>
+            </div>
+            
+            <div id="estRes" class="mt-6 p-6 rounded-2xl text-center hidden"></div>
+        </div>
+    </div>
+</section>
+
+<!-- قسم الاختبار -->
+<section id="quiz" class="section">
+    <div class="card">
+        <h2 class="text-4xl font-bold mb-6 text-center" style="color:#1e3a8a">📝 اختبار المعرفة النهائي</h2>
+        
+        <div id="quizArea">
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-2xl mb-6">
+                <p class="text-xl font-bold mb-2" style="color:#1e40af">
+                    السؤال <span id="qNum">1</span> من 10 | النقاط: <span id="qScore">0/10</span>
+                </p>
+                <p class="text-2xl font-bold" id="qText" style="color:#1e3a8a"></p>
+            </div>
+            
+            <div id="qOpts" class="mb-6"></div>
+            
+            <div id="qFeed" class="p-6 rounded-2xl mb-4 hidden"></div>
+            
+            <div class="text-center">
+                <button id="qNext" onclick="nextQuestion()" class="btn btn-primary text-lg hidden">السؤال التالي →</button>
+            </div>
+        </div>
+        
+        <div id="quizEnd" class="hidden text-center">
+            <div class="text-6xl mb-6">🎉</div>
+            <h3 class="text-3xl font-bold mb-4" style="color:#1e40af">انتهى الاختبار!</h3>
+            <p class="text-2xl mb-4">نتيجتك النهائية: <span id="qFinal" class="font-bold text-4xl" style="color:#3b82f6"></span></p>
+            <div id="qGrade" class="text-2xl font-bold mb-6"></div>
+            <button onclick="resetQuiz()" class="btn btn-secondary text-lg">🔄 إعادة الاختبار</button>
+        </div>
+    </div>
+</section>
+
+<!-- قسم قصص الفشل -->
+<section id="fail" class="section">
+    <div class="card">
+        <h2 class="text-4xl font-bold mb-8 text-center" style="color:#dc2626">⚠️ عندما تفشل القياسات</h2>
+        
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl" style="background:linear-gradient(135deg,#fee2e2,#fecaca)">
+                <h3 class="text-2xl font-bold mb-3" style="color:#991b1b">🌉 جسر تاكوما (1940)</h3>
+                <p class="mb-3 text-gray-800">انهار بعد 4 أشهر من افتتاحه بسبب عدم دقة حسابات الرياح والاهتزازات</p>
+                <p class="font-bold text-red-700">الدرس: القياسات الدقيقة تنقذ الأرواح!</p>
+            </div>
+            
+            <div class="p-6 rounded-2xl" style="background:linear-gradient(135deg,#fee2e2,#fecaca)">
+                <h3 class="text-2xl font-bold mb-3" style="color:#991b1b">🚀 مسبار المريخ (1999)</h3>
+                <p class="mb-3 text-gray-800">خسارة 125 مليون دولار بسبب خلط وحدات القياس (متري/إمبراطوري)</p>
+                <p class="font-bold text-red-700">الدرس: توحيد الوحدات ضروري!</p>
+            </div>
+            
+            <div class="p-6 rounded-2xl" style="background:linear-gradient(135deg,#fee2e2,#fecaca)">
+                <h3 class="text-2xl font-bold mb-3" style="color:#991b1b">🏗️ برج بيزا المائل</h3>
+                <p class="mb-3 text-gray-800">بدأ بالميلان أثناء البناء بسبب عدم دراسة التربة بدقة</p>
+                <p class="font-bold text-red-700">الدرس: القياسات الجيولوجية أساسية!</p>
+            </div>
+            
+            <div class="p-6 rounded-2xl" style="background:linear-gradient(135deg,#fee2e2,#fecaca)">
+                <h3 class="text-2xl font-bold mb-3" style="color:#991b1b">✈️ رحلة جيمكس 143 (1983)</h3>
+                <p class="mb-3 text-gray-800">نفد الوقود في الجو بسبب خطأ في حساب كمية الوقود</p>
+                <p class="font-bold text-red-700">الدرس: تحقق دائماً من وحدات القياس!</p>
+            </div>
+        </div>
+        
+        <div class="mt-8 p-6 rounded-2xl text-center" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">
+            <h3 class="text-2xl font-bold mb-3" style="color:#1e40af">💡 الخلاصة</h3>
+            <p class="text-xl text-gray-800">القياس الدقيق ليس رفاهية، بل ضرورة تنقذ الأرواح والأموال والمشاريع!</p>
+        </div>
+    </div>
+</section>
+
+<!-- قسم المساعد الذكي المحسّن -->
+<section id="ai" class="section">
+    <div class="card">
+        <h2 class="text-4xl font-bold mb-6 text-center" style="color:#1e3a8a">🤖 المساعد الذكي للقياسات</h2>
+        
+        <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 mb-6">
+            <h3 class="text-2xl font-bold mb-4" style="color:#1e40af">💡 أسئلة مقترحة:</h3>
+            <div class="flex flex-wrap gap-2">
+                <button class="suggestion-btn" onclick="quickQuestion('ما الفرق بين شريط القياس والمسطرة؟')">
+                    ما الفرق بين شريط القياس والمسطرة؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('كيف أستخدم شريط القياس بشكل صحيح؟')">
+                    كيف أستخدم شريط القياس بشكل صحيح؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('ما هي دقة الميكرومتر؟')">
+                    ما هي دقة الميكرومتر؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('متى أستخدم المسطرة الفولاذية؟')">
+                    متى أستخدم المسطرة الفولاذية؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('كيف أحافظ على دقة أدوات القياس؟')">
+                    كيف أحافظ على دقة أدوات القياس؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('ما هي استخدامات المتر في عُمان؟')">
+                    ما هي استخدامات المتر في عُمان؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('كيف أقيس الأقمشة في السوق؟')">
+                    كيف أقيس الأقمشة في السوق؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('ما أهمية معايرة أدوات القياس؟')">
+                    ما أهمية معايرة أدوات القياس؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('أي أداة الأدق للقياس؟')">
+                    أي أداة الأدق للقياس؟
+                </button>
+                <button class="suggestion-btn" onclick="quickQuestion('كيف أقيس باستخدام الميزان الرقمي؟')">
+                    كيف أقيس باستخدام الميزان الرقمي؟
+                </button>
+            </div>
+        </div>
+        
+        <div id="chat" class="bg-white border-4 border-gray-200 rounded-2xl p-6 h-96 overflow-y-auto mb-4"></div>
+        
+        <div class="flex gap-3">
+            <input type="text" id="chatIn" placeholder="اكتب سؤالك هنا..." 
+                   class="flex-1 border-4 border-blue-300 rounded-2xl px-6 py-3 text-lg focus:border-blue-500 focus:outline-none"
+                   onkeypress="if(event.key==='Enter') askQuestion()">
+            <button onclick="askQuestion()" class="btn btn-primary text-lg">إرسال 📤</button>
+        </div>
+    </div>
+</section>
+
+<!-- قسم الشهادة -->
+<section id="cert" class="section">
+    <div class="card">
+        <h2 class="text-4xl font-bold mb-8 text-center" style="color:#1e3a8a">🏆 شهادة البراعة</h2>
+        
+        <div id="certLock" class="text-center p-12">
+            <div class="text-8xl mb-6">🔒</div>
+            <h3 class="text-3xl font-bold mb-6" style="color:#6b7280">أكمل جميع الأقسام للحصول على الشهادة</h3>
+            <div class="grid md:grid-cols-4 gap-6 max-w-3xl mx-auto">
+                <div class="p-6 rounded-2xl bg-gray-100">
+                    <p class="text-4xl mb-2" id="c1">⏳</p>
+                    <p class="font-bold">الأدوات</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-gray-100">
+                    <p class="text-4xl mb-2" id="c2">⏳</p>
+                    <p class="font-bold">المحاكاة</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-gray-100">
+                    <p class="text-4xl mb-2" id="c3">⏳</p>
+                    <p class="font-bold">تحدي العين</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-gray-100">
+                    <p class="text-4xl mb-2" id="c4">⏳</p>
+                    <p class="font-bold">الاختبار</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="certOpen" class="hidden">
+            <div class="max-w-4xl mx-auto p-12 text-center rounded-3xl" 
+                 style="background:linear-gradient(135deg,#fef3c7,#fde68a); border: 10px solid #d97706;">
+                <div class="text-7xl mb-6">🏆</div>
+                <h3 class="text-5xl font-bold mb-6" style="color:#78350f">شهادة براعة في القياسات الدقيقة</h3>
+                <p class="text-3xl mb-8" style="color:#92400e">تُمنح هذه الشهادة لـ:</p>
+                <p class="text-4xl font-bold mb-8" style="color:#1e3a8a">الطالب المتميز</p>
+                <p class="text-2xl mb-4">لإتمامه بنجاح برنامج القياسات الدقيقة</p>
+                <div class="my-8">
+                    <span class="result-badge badge-excellent" id="certGrade">ممتاز</span>
+                    <p class="text-2xl mt-4">النتيجة: <span class="font-bold text-3xl" id="certScore">95%</span></p>
+                </div>
+                <p class="text-xl mb-8">التاريخ: <span id="certDate" class="font-bold"></span></p>
+                <button onclick="downloadCertificate()" class="btn btn-primary text-xl mt-6">تحميل الشهادة 📥</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<script>
+// ======== البيانات ========
+const tools = [
+    {
+        name: 'شريط القياس (المتر)',
+        accuracy: '1 مم',
+        uses: 'قياس الأطوال المتوسطة والكبيرة، قياس الأقمشة، البناء، الخياطة',
+        icon: '📏',
+        details: 'شريط القياس أو المتر هو أداة قياس مرنة شائعة في البيئة العمانية. يُستخدم في البناء، الخياطة، النجارة، وقياس الأقمشة في الأسواق. عادة يكون بطول 3 أو 5 أمتار، ومصنوع من القماش أو المعدن المرن. دقته 1 مم تجعله مناسباً للقياسات اليومية.'
+    },
+    {
+        name: 'الميكرومتر',
+        accuracy: '0.01 مم',
+        uses: 'قياس السماكات والأقطار الصغيرة بدقة عالية جداً',
+        icon: '🔬',
+        details: 'الميكرومتر هو أدق أداة قياس ميكانيكية، يعمل بنظام البرغي الدقيق. يستخدم في الورش الصناعية والمختبرات لقياس الأبعاد الصغيرة جداً بدقة تصل إلى 0.01 مم. يتطلب مهارة في الاستخدام لتجنب الضغط الزائد على القطعة المقاسة.'
+    },
+    {
+        name: 'الميزان الرقمي',
+        accuracy: '0.1 جرام',
+        uses: 'قياس الأوزان والكتل',
+        icon: '⚖️',
+        details: 'الميزان الرقمي يوفر قياسات سريعة ودقيقة للأوزان. يستخدم بكثرة في الأسواق العمانية، المحلات التجارية، المختبرات، والمطابخ. يجب معايرته دورياً ووضعه على سطح مستوٍ تماماً للحصول على قراءات دقيقة.'
+    },
+    {
+        name: 'المسطرة الفولاذية',
+        accuracy: '1 مم',
+        uses: 'القياسات السريعة والدقيقة للأطوال القصيرة',
+        icon: '📐',
+        details: 'المسطرة الفولاذية أداة أساسية في المدارس، ورش العمل، والمكاتب الهندسية. تستخدم لرسم الخطوط المستقيمة والقياسات الدقيقة حتى 30 سم. مصنوعة من الفولاذ المقاوم للصدأ لضمان عمر طويل ودقة ثابتة.'
+    }
+];
+
+const simObjects = [
+    {name: 'سمك ورقة', size: 0.1, tool: 'micro', unit: 'ملم', icon: '📄', measureType: 'سمك', tolerance: 0.02, reason: 'لأن السمك صغير جدًا ويحتاج دقة عالية بالميليمتر وأجزاءه'},
+    {name: 'طول غرفة', size: 450, tool: 'tape', unit: 'سم', icon: '🏠', measureType: 'طول', tolerance: 10, reason: 'لأن المسافة كبيرة وما تنقاس بدقة كافية بالمسطرة'},
+    {name: 'طول قلم رصاص', size: 18, tool: 'ruler', unit: 'سم', icon: '✏️', measureType: 'طول', tolerance: 1, reason: 'لأنه جسم صغير نسبيًا وطوله مستقيم وسهل القياس'},
+    {name: 'وزن تفاحة', size: 180, tool: 'scale', unit: 'جرام', icon: '🍎', measureType: 'وزن', tolerance: 10, reason: 'لأننا نقيس الكتلة، مو الطول'},
+    {name: 'سمك عملة معدنية', size: 2, tool: 'micro', unit: 'ملم', icon: '🪙', measureType: 'سمك', tolerance: 0.2, reason: 'لأنها رفيعة وتحتاج قياس دقيق جدًا'}
+];
+
+const estObjects = [
+    {name: 'ورقة A4', size: 21.0, icon: '📄'},
+    {name: 'بطاقة ائتمان', size: 8.56, icon: '💳'},
+    {name: 'قرص CD', size: 12.0, icon: '💿'},
+    {name: 'عملة ريال', size: 2.4, icon: '🪙'},
+    {name: 'قلم رصاص', size: 19.0, icon: '✏️'},
+    {name: 'علبة مشروب', size: 6.6, icon: '🥫'},
+    {name: 'ورقة نقدية', size: 15.6, icon: '💵'},
+    {name: 'مسطرة مدرسية', size: 30.0, icon: '📏'},
+    {name: 'ممحاة', size: 5.0, icon: '🧽'},
+    {name: 'قلم جاف', size: 14.5, icon: '🖊️'},
+    {name: 'مشبك ورق', size: 5.0, icon: '📎'},
+    {name: 'طابع بريدي', size: 2.5, icon: '📮'}
+];
+
+const questions = [
+    {
+        q: 'ما هي أدق أداة قياس من بين الخيارات التالية؟',
+        options: ['المسطرة الفولاذية', 'القدمة ذات الورنية', 'الميكرومتر', 'شريط القياس'],
+        correct: 2,
+        explanation: 'الميكرومتر هو الأداة الأدق بدقة 0.01 مم، يليه القدمة بدقة 0.02 مم'
+    },
+    {
+        q: 'لقياس قطر سلك رفيع جداً (0.5 مم)، أي أداة تستخدم؟',
+        options: ['المسطرة', 'القدمة', 'الميكرومتر', 'الميزان'],
+        correct: 2,
+        explanation: 'الميكرومتر مثالي لقياس الأبعاد الصغيرة جداً بدقة عالية'
+    },
+    {
+        q: 'ما هي وظيفة الورنية في القدمة؟',
+        options: ['زيادة الطول', 'تحسين الدقة', 'تقليل الوزن', 'تسهيل الحمل'],
+        correct: 1,
+        explanation: 'الورنية تسمح بقراءة الكسور الصغيرة من الملليمتر، مما يزيد الدقة'
+    },
+    {
+        q: 'عند استخدام الميكرومتر، يجب:',
+        options: ['الضغط بقوة', 'استخدام الراتشيت لتطبيق ضغط متساوٍ', 'قياس وأنت واقف', 'تنظيفه بعد كل قياس'],
+        correct: 1,
+        explanation: 'الراتشيت يضمن تطبيق ضغط ثابت ومناسب دون إتلاف القطعة أو الأداة'
+    },
+    {
+        q: 'لماذا تُستخدم المسطرة الفولاذية بدلاً من البلاستيكية؟',
+        options: ['أرخص', 'أخف وزناً', 'أكثر دقة واستقراراً', 'أسهل في القراءة'],
+        correct: 2,
+        explanation: 'الفولاذ لا يتمدد أو ينكمش بسهولة، مما يحافظ على دقة القياس'
+    },
+    {
+        q: 'ما هو الخطأ الشائع عند استخدام القدمة؟',
+        options: ['قراءة الصفر قبل القياس', 'عدم تنظيفها', 'الضغط الزائد', 'كل ما سبق'],
+        correct: 3,
+        explanation: 'جميع هذه الأخطاء شائعة وتؤثر على دقة القياس'
+    },
+    {
+        q: 'ما هي الطريقة الصحيحة لتخزين أدوات القياس؟',
+        options: ['في أي مكان', 'في علبتها الخاصة بعد التنظيف', 'معلقة على الحائط', 'في الجيب'],
+        correct: 1,
+        explanation: 'التخزين الصحيح يحمي الأدوات من التلف ويحافظ على دقتها'
+    },
+    {
+        q: 'كم مرة يجب معايرة أدوات القياس الدقيقة؟',
+        options: ['مرة في العمر', 'كل 10 سنوات', 'دورياً حسب الاستخدام', 'لا حاجة للمعايرة'],
+        correct: 2,
+        explanation: 'المعايرة الدورية ضرورية للحفاظ على دقة الأدوات، خاصة في البيئات الصناعية'
+    },
+    {
+        q: 'ما هي وحدة القياس المستخدمة في الميكرومتر؟',
+        options: ['سنتيمتر', 'ملليمتر', 'ميكرومتر', 'نانومتر'],
+        correct: 1,
+        explanation: 'الميكرومتر يقيس بالملليمتر بدقة حتى 0.01 مم'
+    },
+    {
+        q: 'لماذا نحتاج للقياس الدقيق في الصناعة؟',
+        options: ['للتباهي فقط', 'لضمان التوافق والجودة والسلامة', 'لزيادة التكاليف', 'غير ضروري'],
+        correct: 1,
+        explanation: 'القياس الدقيق أساسي لجودة المنتجات وسلامتها وتوافقها مع المعايير'
+    }
+];
+
+const aiAnswers = {
+    'شريط': 'شريط القياس أو المتر أداة مرنة شائعة جداً في عُمان. تستخدم في البناء، الخياطة، قياس الأقمشة، والنجارة. دقتها 1 مم ويمكن أن يصل طولها إلى 5 أمتار. مرونتها تسمح بقياس الأسطح المنحنية والزوايا.',
+    'متر': 'المتر (شريط القياس) أداة أساسية في البيوت والورش العمانية. يستخدم لقياس الأطوال المتوسطة والكبيرة. يجب شد الشريط بشكل مستقيم دون ضغط زائد للحصول على قراءة دقيقة.',
+    'ميكرومتر': 'الميكرومتر هو أدق أداة قياس ميكانيكية بدقة 0.01 مم. يعمل بنظام البرغي الدقيق. استخدم الراتشيت دائماً لتطبيق ضغط متساوٍ. يستخدم في الورش الصناعية والمختبرات.',
+    'ميزان': 'الميزان الرقمي يقيس الأوزان بدقة 0.1 جرام. شائع جداً في الأسواق العمانية والمحلات التجارية. ضعه على سطح مستوٍ تماماً، وانتظر استقرار القراءة. عايره دورياً باستخدام أوزان معيارية.',
+    'مسطرة': 'المسطرة الفولاذية أداة أساسية في المدارس والمكاتب بدقة 1 مم. مصنوعة من الفولاذ لضمان عدم التمدد أو الانكماش. مناسبة للقياسات السريعة حتى 30 سم.',
+    'الفرق': 'شريط القياس مرن ويقيس مسافات طويلة (حتى 5 أمتار)، بينما المسطرة صلبة وللأطوال القصيرة (حتى 30 سم). الميكرومتر الأدق (0.01 مم) للأبعاد الصغيرة جداً.',
+    'قياس': 'للقياس الصحيح: نظّف الأداة أولاً، ضع القطعة بشكل مستقيم، اقرأ القيمة بمستوى العين، سجّل القراءة مباشرة. تجنب الضغط الزائد والقراءة من زاوية مائلة.',
+    'حافظ': 'للحفاظ على الدقة: نظّف الأدوات بعد كل استخدام، خزنها في علبتها، عايرها دورياً، تجنب السقوط والصدمات، لا تستخدمها في درجات حرارة عالية.',
+    'معايرة': 'المعايرة ضرورية لضمان دقة الأدوات. يجب إجراؤها دورياً باستخدام معايير قياسية معتمدة. في عُمان، يمكن معايرة الأدوات في مختبرات معتمدة.',
+    'دقة': 'دقة الأدوات: الميكرومتر (0.01 مم) الأدق، ثم المسطرة وشريط القياس (1 مم). اختر الأداة حسب متطلبات الدقة في عملك.',
+    'default': 'سؤال رائع! يمكنني مساعدتك في أي شيء متعلق بأدوات القياس المستخدمة في عُمان. جرب الأسئلة المقترحة أعلاه، أو اسألني أي سؤال محدد!'
+};
+
+// ======== المتغيرات العامة ========
+let currentSection = 'home';
+let currentSimObject = null;
+let simScore = 0;
+let simCount = 0;
+let currentEstObject = null;
+let estimatedValue = 0;
+let questionIndex = 0;
+let quizScore = 0;
+let questionAnswered = false;
+
+const progress = {
+    tools: false,
+    simulation: false,
+    estimation: false,
+    quiz: false
+};
+
+// ======== دوال التنقل ========
+function showSection(section) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(section).classList.add('active');
+    currentSection = section;
+    
+    if (section === 'tools' && !progress.tools) {
+        progress.tools = true;
+        updateProgress();
+    }
+}
+
+// ======== دوال الأدوات ========
+function showToolInfo(index) {
+    const tool = tools[index];
+    const infoDiv = document.getElementById('toolInfo');
+    
+    infoDiv.innerHTML = `
+        <div class="text-center">
+            <div class="text-7xl mb-4">${tool.icon}</div>
+            <h3 class="text-3xl font-bold mb-4" style="color:#1e40af">${tool.name}</h3>
+            <div class="grid md:grid-cols-2 gap-6 text-right">
+                <div>
+                    <p class="font-bold text-xl mb-2" style="color:#3b82f6">الدقة:</p>
+                    <p class="text-lg text-gray-700">${tool.accuracy}</p>
+                </div>
+                <div>
+                    <p class="font-bold text-xl mb-2" style="color:#3b82f6">الاستخدامات:</p>
+                    <p class="text-lg text-gray-700">${tool.uses}</p>
+                </div>
+            </div>
+            <div class="mt-6 p-6 bg-blue-50 rounded-xl">
+                <p class="text-lg text-gray-800">${tool.details}</p>
+            </div>
+        </div>
+    `;
+    
+    infoDiv.classList.remove('hidden');
+    infoDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ======== دوال المحاكاة ========
+function loadSimulation() {
+    if (simCount >= 10) {
+        document.getElementById('simTask').innerHTML = '🎉 <span style="color:#10b981">أحسنت! أكملت التحدي!</span>';
+        document.getElementById('simObj').textContent = '🏆';
+        document.getElementById('simDesc').textContent = 'حصلت على ' + simScore + ' من 10';
+        
+        if (simScore >= 6 && !progress.simulation) {
+            progress.simulation = true;
+            updateProgress();
+        }
+        
+        setTimeout(() => {
+            simScore = 0;
+            simCount = 0;
+            loadSimulation();
+        }, 5000);
+        return;
+    }
+    
+    currentSimObject = simObjects[Math.floor(Math.random() * simObjects.length)];
+    document.getElementById('simTask').innerHTML = `قِس <span style="color:#dc2626">${currentSimObject.measureType}</span> الـ<span style="color:#dc2626">${currentSimObject.name}</span>`;
+    document.getElementById('simObj').textContent = currentSimObject.icon;
+    document.getElementById('simDesc').innerHTML = `
+        <span style="color:#1e40af; font-weight: bold;">المطلوب: قياس ${currentSimObject.measureType}</span><br>
+        <span style="color:#6b7280; font-size: 0.9rem;">اختر الأداة المناسبة للقياس</span>
+    `;
+    document.getElementById('simFeed').textContent = '';
+    
+    updateSimProgress();
+}
+
+function pickTool(tool) {
+    if (tool === currentSimObject.tool) {
+        // إذا كانت الأداة صحيحة
+        simScore++;
+        simCount++;
+        document.getElementById('simFeed').innerHTML = `
+            <span style="color:#10b981">
+                ✅ ممتاز! اختيار صحيح<br>
+                <strong>🔧 الأداة المناسبة:</strong> ${getToolName(currentSimObject.tool)}<br>
+                <strong>💡 السبب:</strong> ${currentSimObject.reason}<br>
+                <strong>📏 القيمة الحقيقية:</strong> ${currentSimObject.size} ${currentSimObject.unit}
+            </span>
+        `;
+        document.getElementById('simScore').textContent = `${simScore}/${simCount}`;
+        updateSimProgress();
+        
+        if (!progress.simulation && simScore >= 5) {
+            progress.simulation = true;
+            updateProgress();
+        }
+        
+        setTimeout(loadSimulation, 4000);
+    } else {
+        // إذا كانت الأداة خاطئة
+        simCount++;
+        document.getElementById('simFeed').innerHTML = `
+            <span style="color:#dc2626">
+                ❌ هذه الأداة غير مناسبة!<br>
+                <strong>🔧 الأداة الصحيحة:</strong> ${getToolName(currentSimObject.tool)}<br>
+                <strong>💡 السبب:</strong> ${currentSimObject.reason}<br>
+                <strong>📏 القيمة الحقيقية:</strong> ${currentSimObject.size} ${currentSimObject.unit}
+            </span>
+        `;
+        document.getElementById('simScore').textContent = `${simScore}/${simCount}`;
+        updateSimProgress();
+        setTimeout(loadSimulation, 4000);
+    }
+}
+
+function getToolName(tool) {
+    const toolNames = {
+        'tape': '📏 شريط القياس',
+        'micro': '🔬 الميكرومتر',
+        'scale': '⚖️ الميزان',
+        'ruler': '📐 المسطرة'
+    };
+    return toolNames[tool] || tool;
+}
+
+function updateSimProgress() {
+    const progress = (simCount / 10) * 100;
+    document.getElementById('simProgress').style.width = progress + '%';
+}
+
+// ======== دوال تحدي العين ========
+function newEstimationObject() {
+    currentEstObject = estObjects[Math.floor(Math.random() * estObjects.length)];
+    document.getElementById('estObj').textContent = currentEstObject.icon;
+    document.getElementById('estObjName').textContent = currentEstObject.name;
+    document.getElementById('estVal').value = '';
+    document.getElementById('estRes').classList.add('hidden');
+}
+
+function estimateSize() {
+    estimatedValue = parseFloat(document.getElementById('estVal').value);
+    if (isNaN(estimatedValue)) {
+        alert('الرجاء إدخال قيمة صحيحة');
+        return;
+    }
+    
+    const error = Math.abs(estimatedValue - currentEstObject.size);
+    let message = '';
+    let badgeClass = '';
+    
+    // أي تقدير قريب (خطأ أقل من 5 سم) يعتبر صحيح
+    if (error <= 5) {
+        message = '🎯 تقدير صحيح! عينك دقيقة!';
+        badgeClass = 'badge-excellent';
+        if (!progress.estimation) {
+            progress.estimation = true;
+            updateProgress();
+        }
+    } else if (error <= 10) {
+        message = '👍 تقدير قريب! يمكنك التحسّن';
+        badgeClass = 'badge-good';
+    } else {
+        message = '⚠️ تقديرك بعيد عن الحقيقة - لهذا نحتاج القياس الدقيق!';
+        badgeClass = 'badge-warning';
+    }
+    
+    document.getElementById('estRes').innerHTML = `
+        <div class="result-badge ${badgeClass}">${message}</div>
+        <p class="text-xl mt-4 mb-2">تقديرك: <span class="font-bold text-2xl">${estimatedValue} سم</span></p>
+        <p class="text-xl mb-6">الطول الحقيقي: <span class="font-bold text-2xl">${currentEstObject.size} سم</span></p>
+        <p class="text-lg mb-4">خطأ التقدير: <span class="font-bold">${error.toFixed(2)} سم</span></p>
+        <button onclick="newEstimationObject()" class="btn btn-secondary text-lg mt-4">تحدي جديد 🎲</button>
+    `;
+    document.getElementById('estRes').classList.remove('hidden');
+}
+
+// ======== دوال الاختبار ========
+function loadQuestion() {
+    if (questionIndex >= questions.length) {
+        document.getElementById('quizArea').classList.add('hidden');
+        document.getElementById('quizEnd').classList.remove('hidden');
+        
+        const percentage = (quizScore / questions.length) * 100;
+        document.getElementById('qFinal').textContent = `${quizScore}/10`;
+        
+        let grade = '';
+        let badgeClass = '';
+        if (percentage >= 90) {
+            grade = '🏆 ممتاز! أنت خبير في القياسات!';
+            badgeClass = 'badge-excellent';
+            progress.quiz = true;
+        } else if (percentage >= 80) {
+            grade = '⭐ جيد جداً! لديك معرفة قوية';
+            badgeClass = 'badge-good';
+            progress.quiz = true;
+        } else if (percentage >= 70) {
+            grade = '👍 جيد! مع المزيد من التدريب ستكون خبيراً';
+            badgeClass = 'badge-good';
+        } else {
+            grade = '📚 حاول مجدداً! راجع المواد وأعد الاختبار';
+            badgeClass = 'badge-warning';
+        }
+        
+        document.getElementById('qGrade').innerHTML = `<span class="result-badge ${badgeClass}">${grade}</span>`;
+        updateProgress();
+        return;
+    }
+    
+    const question = questions[questionIndex];
+    document.getElementById('qText').textContent = question.q;
+    
+    const optionsDiv = document.getElementById('qOpts');
+    optionsDiv.innerHTML = '';
+    
+    question.options.forEach((option, index) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-option';
+        div.textContent = option;
+        div.onclick = () => answerQuestion(index);
+        optionsDiv.appendChild(div);
+    });
+    
+    document.getElementById('qNum').textContent = questionIndex + 1;
+    document.getElementById('qFeed').classList.add('hidden');
+    document.getElementById('qNext').classList.add('hidden');
+    questionAnswered = false;
+}
+
+function answerQuestion(selectedIndex) {
+    if (questionAnswered) return;
+    
+    questionAnswered = true;
+    const question = questions[questionIndex];
+    const options = document.querySelectorAll('.quiz-option');
+    
+    options.forEach((option, index) => {
+        option.classList.add('disabled');
+        if (index === question.correct) {
+            option.classList.add('correct');
+        } else if (index === selectedIndex && selectedIndex !== question.correct) {
+            option.classList.add('wrong');
+        }
+        option.onclick = null;
+    });
+    
+    const feedback = document.getElementById('qFeed');
+    if (selectedIndex === question.correct) {
+        quizScore++;
+        feedback.style.background = 'linear-gradient(135deg, #d1fae5, #a7f3d0)';
+        feedback.style.color = '#065f46';
+        feedback.innerHTML = `
+            <p class="text-xl font-bold">✅ إجابة صحيحة!</p>
+            <p class="text-lg mt-2">${question.explanation}</p>
+        `;
+    } else {
+        feedback.style.background = 'linear-gradient(135deg, #fee2e2, #fecaca)';
+        feedback.style.color = '#991b1b';
+        feedback.innerHTML = `
+            <p class="text-xl font-bold">❌ إجابة خاطئة</p>
+            <p class="text-lg mt-2"><b>الإجابة الصحيحة:</b> ${question.options[question.correct]}</p>
+            <p class="text-lg mt-2">${question.explanation}</p>
+        `;
+    }
+    
+    feedback.classList.remove('hidden');
+    document.getElementById('qScore').textContent = `${quizScore}/10`;
+    document.getElementById('qNext').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    questionIndex++;
+    loadQuestion();
+}
+
+function resetQuiz() {
+    questionIndex = 0;
+    quizScore = 0;
+    document.getElementById('quizArea').classList.remove('hidden');
+    document.getElementById('quizEnd').classList.add('hidden');
+    document.getElementById('qScore').textContent = '0/10';
+    loadQuestion();
+}
+
+// ======== دوال المساعد الذكي ========
+function askQuestion() {
+    const question = document.getElementById('chatIn').value.trim();
+    if (!question) return;
+    
+    const chatDiv = document.getElementById('chat');
+    
+    chatDiv.innerHTML += `
+        <div class="chat-message-user">
+            ${question}
+        </div>
+    `;
+    
+    let answer = aiAnswers['default'];
+    for (let key in aiAnswers) {
+        if (question.includes(key) || key.includes(question)) {
+            answer = aiAnswers[key];
+            break;
+        }
+    }
+    
+    setTimeout(() => {
+        chatDiv.innerHTML += `
+            <div class="chat-message-ai">
+                ${answer}
+            </div>
+        `;
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }, 800);
+    
+    document.getElementById('chatIn').value = '';
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+
+function quickQuestion(question) {
+    document.getElementById('chatIn').value = question;
+    askQuestion();
+}
+
+// ======== دوال التقدم والشهادة ========
+function updateProgress() {
+    document.getElementById('c1').textContent = progress.tools ? '✅' : '⏳';
+    document.getElementById('c2').textContent = progress.simulation ? '✅' : '⏳';
+    document.getElementById('c3').textContent = progress.estimation ? '✅' : '⏳';
+    document.getElementById('c4').textContent = progress.quiz ? '✅' : '⏳';
+    
+    if (progress.tools && progress.simulation && progress.estimation && progress.quiz) {
+        document.getElementById('certLock').classList.add('hidden');
+        document.getElementById('certOpen').classList.remove('hidden');
+        
+        const percentage = (quizScore / questions.length) * 100;
+        document.getElementById('certScore').textContent = percentage.toFixed(0) + '%';
+        
+        let grade = '';
+        if (percentage >= 90) {
+            grade = 'ممتاز';
+        } else if (percentage >= 80) {
+            grade = 'جيد جداً';
+        } else {
+            grade = 'جيد';
+        }
+        
+        document.getElementById('certGrade').textContent = grade;
+        document.getElementById('certDate').textContent = new Date().toLocaleDateString('ar-SA');
+    }
+}
+
+function downloadCertificate() {
+    alert('🎉 مبروك!\n\nفي النسخة الكاملة، سيتم تحويل الشهادة إلى ملف PDF وتحميلها.\n\nللآن، يمكنك أخذ لقطة شاشة للشهادة! 📸');
+}
+
+// ======== بدء التطبيق ========
+window.onload = function() {
+    loadSimulation();
+    loadQuestion();
+    newEstimationObject();
+    console.log('✅ تم تحميل تحدي القياسات الدقيقة بنجاح!');
+};
+</script>
+
+</body>
+</html>
